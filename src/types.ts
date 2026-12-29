@@ -13,11 +13,13 @@ export type Settings = {
   quranGoal: number; // pages a day
   khatmDays: number; // finish the Quran in this many days
   dhikrGoal: number;
+  quranTr: string; // translation shown in the reader (a QuranEnc key, or the bundled one)
+  hadithLang: string; // HadeethEnc language: en, am or ar
   updatedAt?: string;
 };
 export const DEFAULT_SETTINGS: Settings = {
   name: "", lang: "en", city: "Addis Ababa", lat: 9.0301, lng: 38.74, method: "MuslimWorldLeague", madhab: "shafi",
-  hijriAdjust: 0, quranGoal: 4, khatmDays: 150, dhikrGoal: 100,
+  hijriAdjust: 0, quranGoal: 4, khatmDays: 150, dhikrGoal: 100, quranTr: "saheeh_bundled", hadithLang: "en",
 };
 
 export type PrayerMark = "prayed" | "jamaah" | "late" | "missed";
@@ -49,7 +51,7 @@ export type Item =
   | { id: string; kind: "journal"; date: string; grateful?: string; reflection?: string; lesson?: string; dua?: string; mood?: string; updatedAt?: string }
   | { id: string; kind: "dua"; title: string; text: string; topic?: string; answered?: boolean; updatedAt?: string }
   | { id: string; kind: "ayah"; surah: number; ayah: number; note?: string; updatedAt?: string }
-  | { id: string; kind: "hadithNote"; n: number; learned?: boolean; note?: string; updatedAt?: string };
+  | { id: string; kind: "hadithNote"; n: number; src?: "hadeethenc"; learned?: boolean; note?: string; title?: string; updatedAt?: string };
 export type ItemOf<K extends Item["kind"]> = Extract<Item, { kind: K }>;
 
 /** Quran reading position and the Umrah plan: users/{uid}/noor_meta/{quran|umrah|ramadan} */

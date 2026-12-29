@@ -93,6 +93,22 @@ export default function SettingsPage() {
           </div>
         </section>
       </div>
+      <section className="card sources-card">
+        <div className="card-head"><h2>{t("Sources")}</h2></div>
+        <div className="badges">
+          <a href="https://quranenc.com" target="_blank" rel="noreferrer"><img src="/badges/quranenc.svg" alt="Quran translations: QuranEnc.com" height="32" /></a>
+          <a href="https://hadeethenc.com" target="_blank" rel="noreferrer"><img src="/badges/hadeethenc.svg" alt="Hadith: HadeethEnc.com" height="32" /></a>
+          <a href="https://islamhouse.com" target="_blank" rel="noreferrer"><img src="/badges/islamhouse.svg" alt="Content: IslamHouse.com" height="32" /></a>
+        </div>
+        <ul className="plain-list small">
+          <li><span><b>{t("Quran text and translations of its meanings")}</b>{t("QuranEnc.com (The Noble Qur'an Encyclopedia). Each translation shows its title and version.")}</span></li>
+          <li><span><b>{t("Hadiths and their explanations")}</b>{t("HadeethEnc.com (Encyclopedia of Translated Prophetic Hadiths). Each hadith shows its grade and who reported it.")}</span></li>
+          <li><span><b>{t("Built-in English translation")}</b>Saheeh International · tanzil.net</span></li>
+          <li><span><b>{t("An-Nawawi's Forty")}</b>{t("Dataset by Shariar Kazi (CC BY 4.0)")}</span></li>
+          <li><span><b>{t("Prayer times")}</b>{t("Calculated with the adhan library (MIT)")}</span></li>
+        </ul>
+        <p className="muted small">{t("QuranEnc.com, HadeethEnc.com and IslamHouse.com are by the IslamHouse.com team (Islamic Content Service Association in Languages), who share them free of charge. Their texts are shown exactly as published. They did not review or produce NOOR.")}</p>
+      </section>
       <p className="muted small center source">{t("NOOR shows where each ayah, hadith and dhikr comes from. It gives no religious rulings: ask a scholar you trust.")}</p>
     </div>
   );

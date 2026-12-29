@@ -5,6 +5,8 @@ import { PRAYERS, addDays, dayNumber, fastingDay, hijri, keyOf, nawawi, nextPray
 import { adhkarDone } from "./Dhikr";
 import { uid } from "../lib";
 import type { Day } from "../types";
+import { hadithOfTheDay, type Hadeeth } from "../sources";
+import { HCredit } from "./Learn";
 
 /** Short ayahs for the start of the day; the text is read from the Quran itself. */
 const DAILY_AYAHS: [number, number][] = [[2, 152], [2, 186], [13, 28], [39, 53], [94, 5], [65, 3], [3, 139], [2, 286], [29, 69], [40, 60], [20, 114], [8, 2], [16, 128], [33, 41], [57, 4], [11, 88], [50, 16], [64, 11], [3, 200], [6, 162]];
@@ -33,6 +35,8 @@ export default function Today() {
   const fd = fastingDay(now, s.hijriAdjust);
   const [ayah, setAyah] = useState<{ ar: string; en: string; ref: string }>();
   const [hadith, setHadith] = useState<Hadith>();
+  const [he, setHe] = useState<Hadeeth>();
+  const hl = s.hadithLang || "en";
   const [adding, setAdding] = useState(false);
   const [newItem, setNewItem] = useState("");
   const hour = now.getHours();
@@ -44,6 +48,7 @@ export default function Today() {
     surah(sn).then((v) => setAyah({ ar: v[an - 1][0], en: v[an - 1][1], ref: `${sn}:${an}` })).catch(() => {});
     nawawi().then((hs) => setHadith(hs[dayNumber() % hs.length])).catch(() => {});
   }, []);
+  useEffect(() => { hadithOfTheDay(hl).then(setHe).catch(() => setHe(undefined)); }, [hl]);
 
   const mark = (p: Prayer) => setDay(id, (d) => ({ prayers: { ...d.prayers, [p]: d.prayers?.[p] ? undefined : "prayed" } }));
   const custom = state.meta.checklist.items ?? [];
@@ -51,7 +56,7 @@ export default function Today() {
     ...PRAYERS.map((p) => ({ key: p, label: t("{p} prayer", { p: t(PRAYER_NAMES[p]) }), at: timeText(times[p], lang), done: !!day.prayers?.[p] && day.prayers[p] !== "missed", onClick: () => mark(p) })),
     { key: "morning", label: t("Morning adhkar"), done: adhkarDone(day, "morning"), onClick: () => (location.hash = "#/dhikr/morning") },
     { key: "quran", label: t("Read Quran"), done: pages > 0, onClick: () => setDay(id, { quranPages: pages ? 0 : 1 }) },
-    { key: "hadith", label: t("Learn one hadith"), done: !!day.hadith, onClick: () => (location.hash = `#/learn/${hadith?.n ?? ""}`) },
+    { key: "hadith", label: t("Learn one hadith"), done: !!day.hadith, onClick: () => (location.hash = he ? `#/learn/h/${he.id}` : `#/learn/nawawi/${hadith?.n ?? ""}`) },
     { key: "evening", label: t("Evening adhkar"), done: adhkarDone(day, "evening"), onClick: () => (location.hash = "#/dhikr/evening") },
     { key: "reflect", label: t("Reflect and make dua"), done: journalToday || !!day.checks?.reflect, onClick: () => setDay(id, (d) => ({ checks: { ...d.checks, reflect: !d.checks?.reflect } })) },
     ...custom.map((c) => ({ key: c.id, label: c.text, done: !!day.checks?.[c.id], onClick: () => setDay(id, (d) => ({ checks: { ...d.checks, [c.id]: !d.checks?.[c.id] } })) })),
@@ -131,8 +136,14 @@ export default function Today() {
               <span className="ref">{t("Quran")} {ayah.ref}</span>
             </a>
           )}
-          {hadith && (
-            <a className="card hadith-card" href={`#/learn/${hadith.n}`}>
+          {he ? (
+            <a className="card hadith-card" href={`#/learn/h/${he.id}`}>
+              <div className="eyebrow">{t("Hadith of the day")}</div>
+              <p className={`hadith-en ${hl === "am" ? "amharic" : hl === "ar" ? "arabic-ui" : ""}`} dir={hl === "ar" ? "rtl" : "ltr"}>{short(he.hadeeth, 260)}</p>
+              <HCredit h={he} lang={hl} plain />
+            </a>
+          ) : hadith && (
+            <a className="card hadith-card" href={`#/learn/nawawi/${hadith.n}`}>
               <div className="eyebrow">{t("Hadith of the day")}</div>
               <p className={lang === "ar" ? "hadith-en arabic-ui" : "hadith-en"}>{short(lang === "ar" ? hadith.ar : hadith.en, 240)}</p>
               <span className="ref">{t("An-Nawawi's Forty, no. {n}", { n: hadith.n })} <Ic n="arrow" size={14} /></span>

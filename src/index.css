@@ -472,3 +472,29 @@ html[lang="ar"] .more-item b { font-family: var(--ar); }
   .tasbih .ring { width: 230px !important; height: 230px !important; }
   .tasbih .ring > svg { width: 230px; height: 230px; }
 }
+
+/* ── QuranEnc and HadeethEnc ── */
+.amharic { font-family: "Noto Sans Ethiopic", var(--sans) !important; font-style: normal !important; line-height: 1.8; }
+.arabic-ui { font-family: var(--quran) !important; font-style: normal !important; font-size: 1.15em; line-height: 1.9; }
+.tr-credit { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.tr-credit a, .h-credit a { color: var(--gold); font-weight: 700; }
+.h-credit { margin: 6px 0 10px; font-size: 13px; font-weight: 600; color: var(--forest); }
+.q-en p { margin: 0 0 6px; }
+.q-foot { white-space: pre-line; font-size: 13px; color: var(--muted); background: var(--cream); padding: 10px 12px; border-radius: 10px; margin: 4px 0 8px; }
+.link-btn.small { font-size: 12.5px; margin: 0 0 6px; }
+.tr-lang { margin: 18px 0 6px; font-size: 14px; color: var(--muted); }
+.tr-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; margin: 6px 0; text-align: start; }
+.tr-opt small { color: var(--muted); font-size: 12px; }
+.tr-opt.on { border-color: var(--forest); background: var(--sage-soft); }
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.topic { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+.topic:hover { border-color: var(--gold); }
+.topic b { color: var(--forest); }
+.topic small { color: var(--muted); }
+.hadith-list.one { grid-template-columns: 1fr; }
+.pre { white-space: pre-line; line-height: 1.75; }
+.credit-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.badges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
+.sources-card { margin-top: 18px; }
+.sources-card .plain-list li span { gap: 2px; }
+.h-credit .src { color: var(--gold); }

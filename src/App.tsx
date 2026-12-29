@@ -38,7 +38,7 @@ const MAIN = [
 export const MORE = [
   { id: "fasting", icon: "bowl", label: "Fasting", note: "Sunnah days and your fasts" },
   { id: "hifz", icon: "brain", label: "Hifz", note: "Memorize and revise" },
-  { id: "learn", icon: "scroll", label: "Hadith", note: "An-Nawawi's Forty" },
+  { id: "learn", icon: "scroll", label: "Hadith", note: "HadeethEnc and an-Nawawi's Forty" },
   { id: "books", icon: "library", label: "Books", note: "Your Islamic reading" },
   { id: "journal", icon: "feather", label: "Journal", note: "My day in Islam" },
   { id: "duas", icon: "hands", label: "Duas", note: "Your duas and duas from the Quran" },
@@ -67,7 +67,7 @@ export default function App() {
     case "dhikr": body = <Dhikr tab={rest[0]} />; break;
     case "fasting": body = <Fasting />; break;
     case "hifz": body = <Hifz />; break;
-    case "learn": body = <Learn n={Number(rest[0]) || undefined} />; break;
+    case "learn": body = <Learn path={rest} />; break;
     case "books": body = <Books />; break;
     case "journal": body = <Journal />; break;
     case "duas": body = <Duas />; break;

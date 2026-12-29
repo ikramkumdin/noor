@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { deleteItem, itemsOf, putItem, setDay, setMeta, setSettings, useNoor } from "../store";
+import { BUNDLED, QURAN_LANGS, quranSura, quranTranslations, type QAya, type QTranslation } from "../sources";
 import { Arabic, Empty, Ic, PageHead, Ring, Sheet, t, getLang } from "../ui";
 import { TOTAL_AYAHS, ayahIndex, juzOf, surah, surahs, todayKey, uid, type Ayah, type Surah } from "../lib";
 import type { ItemOf } from "../types";
@@ -88,7 +89,7 @@ export function QuranHome() {
             </a>
           ))}
         </div>
-        <p className="muted small source">{t("Quran text: Uthmani script from The Noble Qur'an Encyclopedia. English: Saheeh International (tanzil.net).")}</p>
+        <p className="muted small source">{t("Quran text: Uthmani script from QuranEnc.com (The Noble Qur'an Encyclopedia). Built-in English: Saheeh International (tanzil.net). More translations, in English, Amharic and Arabic tafsir, from QuranEnc.com: choose one in the reader.")}</p>
       </section>
 
       {plan && <GoalSheet onClose={() => setPlan(false)} />}
@@ -121,6 +122,20 @@ export function Reader({ n, focus }: { n: number; focus?: number }) {
   const [show, setShow] = useState<{ en: boolean; tr: boolean; size: number }>(() => { try { return JSON.parse(localStorage.getItem("noor:reader") ?? "") } catch { return { en: true, tr: false, size: 30 }; } });
   const [note, setNote] = useState<{ a: number; fav?: ItemOf<"ayah"> } | null>(null);
   const last = state.meta.quran.last;
+  const trKey = state.settings.quranTr || BUNDLED;
+  const [trs, setTrs] = useState<QTranslation[]>([]);
+  const [trn, setTrn] = useState<{ key: string; ayahs?: QAya[]; failed?: boolean }>({ key: BUNDLED });
+  const [picking, setPicking] = useState(false);
+  useEffect(() => { quranTranslations().then(setTrs).catch(() => {}); }, []);
+  useEffect(() => {
+    if (trKey === BUNDLED) { setTrn({ key: BUNDLED }); return; }
+    let live = true;
+    setTrn({ key: trKey });
+    quranSura(trKey, n).then((ayahs) => live && setTrn({ key: trKey, ayahs })).catch(() => live && setTrn({ key: trKey, failed: true }));
+    return () => { live = false; };
+  }, [trKey, n]);
+  const trInfo = trs.find((x) => x.key === trKey);
+  const external = trKey !== BUNDLED && !!trn.ayahs && !trn.failed;
   const favs = useMemo(() => new Map(itemsOf(state, "ayah").filter((f) => f.surah === n).map((f) => [f.ayah, f])), [state, n]);
   const scrolled = useRef(false);
   useEffect(() => { localStorage.setItem("noor:reader", JSON.stringify(show)); }, [show]);
@@ -148,6 +163,7 @@ export function Reader({ n, focus }: { n: number; focus?: number }) {
         <a className="btn" href="#/quran"><Ic n="back" className="flip" size={17} /> {t("Surahs")}</a>
         <div className="reader-tools">
           <button className={`chip ${show.en ? "on" : ""}`} onClick={() => setShow({ ...show, en: !show.en })}>{t("Translation")}</button>
+          <button className="chip" onClick={() => setPicking(true)}><Ic n="book" size={14} /> {trKey === BUNDLED ? "Saheeh International" : trInfo?.title ?? t("Translation")}</button>
           <button className={`chip ${show.tr ? "on" : ""}`} onClick={() => setShow({ ...show, tr: !show.tr })}>{t("Transliteration")}</button>
           <button className="icon-btn" onClick={() => setShow({ ...show, size: Math.max(22, show.size - 3) })} aria-label={t("Smaller text")}>A−</button>
           <button className="icon-btn" onClick={() => setShow({ ...show, size: Math.min(48, show.size + 3) })} aria-label={t("Bigger text")}>A+</button>
@@ -160,6 +176,7 @@ export function Reader({ n, focus }: { n: number; focus?: number }) {
           <h1>{info.en}</h1>
           <p className="muted">{t(info.meaning)} · {t(info.type === "meccan" ? "Makki" : "Madani")} · {t("{n} ayahs", { n: info.ayahs })}</p>
           {n !== 1 && n !== 9 && <Arabic big>بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</Arabic>}
+          {show.en && <TrCredit trKey={trKey} info={trInfo} state={trn.failed ? "failed" : trKey !== BUNDLED && !trn.ayahs ? "loading" : "ok"} />}
         </header>
       )}
 
@@ -173,7 +190,7 @@ export function Reader({ n, focus }: { n: number; focus?: number }) {
               <li key={a} id={`a${a}`} className={`ayah ${here ? "here" : ""} ${focus === a ? "focus" : ""}`}>
                 <p className="q-ar" dir="rtl" lang="ar">{ar} <span className="q-num">﴿{a.toLocaleString("ar-EG")}﴾</span></p>
                 {show.tr && <p className="q-tr">{tr}</p>}
-                {show.en && <p className="q-en"><span className="muted">{a}.</span> {en}</p>}
+                {show.en && (external ? <TrText a={a} x={trn.ayahs![i]} info={trInfo} /> : <p className="q-en"><span className="muted">{a}.</span> {en}</p>)}
                 {fav?.note && <p className="q-note"><Ic n="pen" size={14} /> {fav.note}</p>}
                 <div className="ayah-tools">
                   <button className={here ? "on" : ""} onClick={() => markHere(a)}><Ic n="bookmark" size={16} /> {here ? t("You stopped here") : t("I stopped here")}</button>
@@ -194,6 +211,7 @@ export function Reader({ n, focus }: { n: number; focus?: number }) {
         </div>
       )}
 
+      {picking && <TrPicker trs={trs} current={trKey} onClose={() => setPicking(false)} />}
       {note && <SaveAyah n={n} a={note.a} fav={note.fav} onClose={() => setNote(null)} />}
     </div>
   );
@@ -210,6 +228,64 @@ function SaveAyah({ n, a, fav, onClose }: { n: number; a: number; fav?: ItemOf<"
         {fav && <button className="btn danger" onClick={() => { deleteItem(fav.id); onClose(); }}>{t("Remove")}</button>}
         <button className="btn primary" onClick={() => { putItem({ id: fav?.id ?? uid("ay_"), kind: "ayah", surah: n, ayah: a, note: text.trim() || undefined }); onClose(); }}>{t("Save")}</button>
       </div>
+    </Sheet>
+  );
+}
+
+/** The source line for the translation shown, as QuranEnc asks: title, version and QuranEnc.com. */
+function TrCredit({ trKey, info, state }: { trKey: string; info?: QTranslation; state: "ok" | "loading" | "failed" }) {
+  if (trKey === BUNDLED) return <p className="tr-credit">{t("Translation")}: Saheeh International · tanzil.net</p>;
+  return (
+    <p className="tr-credit">
+      {state === "loading" && <>{t("Opening the translation…")} · </>}
+      {state === "failed" && <>{t("The translation could not be opened, so Saheeh International is shown.")} · </>}
+      {info ? <>{info.title} · {t("version {v}", { v: info.version })} · </> : null}
+      <a href="https://quranenc.com" target="_blank" rel="noreferrer">QuranEnc.com</a>
+    </p>
+  );
+}
+
+/** One ayah in a QuranEnc translation, with its footnotes, exactly as published. */
+function TrText({ a, x, info }: { a: number; x?: QAya; info?: QTranslation }) {
+  const [notes, setNotes] = useState(false);
+  if (!x) return null;
+  const lang = info?.language_iso_code;
+  return (
+    <div className={`q-en ${lang === "am" ? "amharic" : ""}`} dir={info?.direction ?? "auto"} lang={lang}>
+      <p><span className="muted">{a}.</span> {x.translation}</p>
+      {x.footnotes && (
+        <>
+          <button className="link-btn small" onClick={() => setNotes(!notes)}>{notes ? t("Hide notes") : t("Translator's notes")}</button>
+          {notes && <p className="q-foot">{x.footnotes}</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
+function TrPicker({ trs, current, onClose }: { trs: QTranslation[]; current: string; onClose: () => void }) {
+  const pick = (key: string) => { setSettings({ quranTr: key }); onClose(); };
+  return (
+    <Sheet title={t("Choose a translation")} onClose={onClose}>
+      <button className={`tr-opt ${current === BUNDLED ? "on" : ""}`} onClick={() => pick(BUNDLED)}>
+        <b>Saheeh International</b><small>{t("English · works without internet")} · tanzil.net</small>
+      </button>
+      {!trs.length && <p className="muted">{t("The list of translations needs an internet connection.")}</p>}
+      {QURAN_LANGS.map((l) => {
+        const list = trs.filter((x) => x.language_iso_code === l.code);
+        if (!list.length) return null;
+        return (
+          <div key={l.code}>
+            <h3 className="tr-lang">{l.label}</h3>
+            {list.map((x) => (
+              <button key={x.key} className={`tr-opt ${current === x.key ? "on" : ""}`} onClick={() => pick(x.key)} dir="auto">
+                <b>{x.title}</b><small>{t("version {v}", { v: x.version })} · QuranEnc.com</small>
+              </button>
+            ))}
+          </div>
+        );
+      })}
+      <p className="muted small source">{t("Translations of the meanings of the Quran from QuranEnc.com, by the IslamHouse.com team. Shown exactly as published.")}</p>
     </Sheet>
   );
 }

@@ -1,5 +1,5 @@
 // NOOR service worker: keep the app, the Quran and the hadith available offline.
-const CACHE = "noor-v1";
+const CACHE = "noor-v2";
 self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/index.html", "/manifest.webmanifest"])));

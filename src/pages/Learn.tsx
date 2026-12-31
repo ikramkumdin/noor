@@ -41,7 +41,7 @@ function LangPick() {
 export function HCredit({ h, lang, plain }: { h: Hadeeth; lang: string; plain?: boolean }) {
   return (
     <p className="h-credit">
-      {[h.grade, h.attribution].filter(Boolean).join(" · ")} · {plain ? <b className="src">HadeethEnc.com</b> : <a href={hadithLink(lang, h.id)} target="_blank" rel="noreferrer">HadeethEnc.com</a>}
+      {[h.grade, h.attribution].filter(Boolean).join(" · ")} · {t("Source:")} {plain ? <b className="src">HadeethEnc.com</b> : <a href={hadithLink(lang, h.id)} target="_blank" rel="noreferrer">HadeethEnc.com</a>}
     </p>
   );
 }

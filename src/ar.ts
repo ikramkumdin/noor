@@ -212,4 +212,5 @@ export const AR: Record<string, string> = {
   "{n} hadiths": "{n} حديث",
   "{n} hadiths learned": "تعلمت {n} حديثًا",
   "HadeethEnc and an-Nawawi's Forty": "موسوعة الأحاديث والأربعون النووية",
+  "Source:": "المصدر:",
 };

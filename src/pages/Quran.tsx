@@ -240,7 +240,7 @@ function TrCredit({ trKey, info, state }: { trKey: string; info?: QTranslation; 
       {state === "loading" && <>{t("Opening the translation…")} · </>}
       {state === "failed" && <>{t("The translation could not be opened, so Saheeh International is shown.")} · </>}
       {info ? <>{info.title} · {t("version {v}", { v: info.version })} · </> : null}
-      <a href="https://quranenc.com" target="_blank" rel="noreferrer">QuranEnc.com</a>
+      {t("Source:")} <a href="https://quranenc.com" target="_blank" rel="noreferrer">QuranEnc.com</a>
     </p>
   );
 }
@@ -279,7 +279,7 @@ function TrPicker({ trs, current, onClose }: { trs: QTranslation[]; current: str
             <h3 className="tr-lang">{l.label}</h3>
             {list.map((x) => (
               <button key={x.key} className={`tr-opt ${current === x.key ? "on" : ""}`} onClick={() => pick(x.key)} dir="auto">
-                <b>{x.title}</b><small>{t("version {v}", { v: x.version })} · QuranEnc.com</small>
+                <b>{x.title}</b><small>{t("version {v}", { v: x.version })} · {t("Source:")} QuranEnc.com</small>
               </button>
             ))}
           </div>
